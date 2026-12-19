@@ -385,11 +385,18 @@ class Controller(QObject):
 
     async def set_device_state(self, device, state):
         name = device["friendly_name"]
-        self.status_changed.emit(f"… {name} {state}")
+        # The CLI accepts on/off for blinds as well as ordinary switches.
+        # The Qt blind controls use OPEN/CLOSE labels internally, so translate
+        # those before invoking zigduck-cli.
+        cli_state = {
+            "OPEN": "on",
+            "CLOSE": "off",
+        }.get(str(state).upper(), state)
+        self.status_changed.emit(f"… {name} {cli_state}")
         try:
-            await run_cli(["--device", name, "--state", state])
+            await run_cli(["--device", name, "--state", cli_state])
             cur = self.state_for(device).get("state")
-            new = ("ON" if cur != "ON" else "OFF") if state == "toggle" else state.upper()
+            new = ("ON" if cur != "ON" else "OFF") if cli_state == "toggle" else cli_state.upper()
             st = self._states.setdefault(name, {})
             st["state"] = new
 
