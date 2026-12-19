@@ -214,16 +214,9 @@ class Controller(QObject):
 
             self._devices = merged
 
-            # State snapshots may omit colour metadata. Keep the last known
-            # colour independently of whether a device appears in this snapshot.
-            for name, old_state in self._states.items():
-                if not isinstance(old_state, dict) or "color" not in old_state:
-                    continue
-                new_state = states.setdefault(name, {})
-                if isinstance(new_state, dict):
-                    # The cached/user-selected colour is authoritative. A live
-                    # state snapshot may contain a stale/default colour.
-                    new_state["color"] = old_state["color"]
+            # --state-json is the live backend state, including colour
+            # updates from MQTT/automations. Never overwrite it with the
+            # previous UI cache: that cache is only a startup fallback.
 
             self._states = states
             self._notifications = notif_arr
