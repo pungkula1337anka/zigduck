@@ -14,7 +14,7 @@ from .config import (
     load_house_devices, load_room_meta, load_scenes,
     load_tv_icons, load_tvs, resolve_path,
 )
-from .utils import LIGHT_TYPES, ONOFF_TYPES, ROOM_ORDER, sort_devices
+from .utils import LIGHT_TYPES, ONOFF_TYPES, ROOM_ORDER, sort_devices, color_from_state
 from .yo import clean_cli_output, parse_yo_block
 from .cache import load_devices, save_devices
 
@@ -377,7 +377,23 @@ class Controller(QObject):
             await run_cli(["--device", name, "--state", state])
             cur = self.state_for(device).get("state")
             new = ("ON" if cur != "ON" else "OFF") if state == "toggle" else state.upper()
-            self._states.setdefault(name, {})["state"] = new
+            st = self._states.setdefault(name, {})
+            st["state"] = new
+
+            # Turning a colour light back on can make the device restore its
+            # default colour. Re-apply the user's saved colour as part of the
+            # same ON operation, without requiring a manual palette selection.
+            if new == "ON" and device.get("type") in LIGHT_TYPES:
+                saved_color = color_from_state(st)
+                if saved_color:
+                    try:
+                        await run_cli(["--device", name, "--color", saved_color])
+                    except CliError as color_error:
+                        print(
+                            f"Zigduck: could not restore colour for {name}: "
+                            f"{color_error}", file=sys.stderr)
+
+            save_devices(self._devices, self._states)
             self.states_changed.emit(self._states)
             self.status_changed.emit("● done")
         except CliError as e:
