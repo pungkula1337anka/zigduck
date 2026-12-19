@@ -221,7 +221,9 @@ class Controller(QObject):
                     continue
                 new_state = states.setdefault(name, {})
                 if isinstance(new_state, dict):
-                    new_state.setdefault("color", old_state["color"])
+                    # The cached/user-selected colour is authoritative. A live
+                    # state snapshot may contain a stale/default colour.
+                    new_state["color"] = old_state["color"]
 
             self._states = states
             self._notifications = notif_arr
@@ -413,6 +415,7 @@ class Controller(QObject):
             st = self._states.setdefault(name, {})
             st["state"] = "ON"
             st["color"] = json.dumps({"hex": hex_val})
+            save_devices(self._devices, self._states)
             self.states_changed.emit(self._states)
         except CliError as e:
             self.status_changed.emit(f"✗ {str(e)[:60]}")
