@@ -66,6 +66,13 @@
       else toString n;
 
   clock = {
+    # Language-specific clock words mapped to language-neutral time relations.
+    # half_before: 30 minutes before the spoken hour; half_after: 30 minutes after it.
+    relations = [
+      { "in" = "över"; out = "after"; }
+      { "in" = "i";    out = "before"; }
+      { "in" = "halv"; out = "half_before"; }
+    ];
     preps = [
       { "in" = "över"; out = "över"; }
       { "in" = "i";    out = "i"; }
