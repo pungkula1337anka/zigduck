@@ -214,6 +214,19 @@ class Controller(QObject):
 
             self._devices = merged
 
+            # Hue state is keyed by the bridge light ID ("1", "2", ...),
+            # while the Qt widgets look up state by friendly_name. Copy each
+            # live Hue state under its friendly name before emitting it.
+            # Keep the numeric key too, since it is the backend's native key.
+            for device in self._devices:
+                hue_id = device.get("hue_id")
+                name = device.get("friendly_name")
+                if hue_id is None or not name:
+                    continue
+                hue_state = states.get(str(hue_id))
+                if isinstance(hue_state, dict):
+                    states[name] = hue_state
+
             # Prefer the live backend colour whenever it is present (so
             # automation changes win). Some state snapshots omit colour
             # metadata entirely; in that case retain the last known colour
