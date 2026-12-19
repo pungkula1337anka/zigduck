@@ -214,9 +214,16 @@ class Controller(QObject):
 
             self._devices = merged
 
-            # --state-json is the live backend state, including colour
-            # updates from MQTT/automations. Never overwrite it with the
-            # previous UI cache: that cache is only a startup fallback.
+            # Prefer the live backend colour whenever it is present (so
+            # automation changes win). Some state snapshots omit colour
+            # metadata entirely; in that case retain the last known colour
+            # rather than making every light fall back to the theme's blue.
+            for name, old_state in self._states.items():
+                if not isinstance(old_state, dict) or "color" not in old_state:
+                    continue
+                new_state = states.setdefault(name, {})
+                if isinstance(new_state, dict) and "color" not in new_state:
+                    new_state["color"] = old_state["color"]
 
             self._states = states
             self._notifications = notif_arr
