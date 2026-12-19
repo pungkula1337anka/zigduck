@@ -214,10 +214,14 @@ class Controller(QObject):
 
             self._devices = merged
 
+            # State snapshots may omit colour metadata. Keep the last known
+            # colour independently of whether a device appears in this snapshot.
             for name, old_state in self._states.items():
-                if name in states and "color" in old_state:
-                    if "color" not in states[name]:
-                        states[name]["color"] = old_state["color"]
+                if not isinstance(old_state, dict) or "color" not in old_state:
+                    continue
+                new_state = states.setdefault(name, {})
+                if isinstance(new_state, dict):
+                    new_state.setdefault("color", old_state["color"])
 
             self._states = states
             self._notifications = notif_arr
