@@ -51,6 +51,13 @@
 
 
   clock = {
+    # Language-specific clock words mapped to language-neutral time relations.
+    # half_before: 30 minutes before the spoken hour; half_after: 30 minutes after it.
+    relations = [
+      { "in" = "y";     out = "after"; }
+      { "in" = "menos"; out = "before"; }
+      { "in" = "media"; out = "half_after"; }
+    ];
     preps = [
       { "in" = "y";     out = "y"; }
       { "in" = "menos"; out = "menos"; }
