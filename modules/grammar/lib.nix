@@ -98,7 +98,7 @@
 
 
   clock = {
-    inherit (words.clock) preps minuteWords;
+    inherit (words.clock) preps minuteWords relations;
     hours   = numberFromOneTo 23
               ++ [ { "in" = words.clock.midnightAlias; out = "0"; } ];
     minutes = numberFromZeroTo 59;
