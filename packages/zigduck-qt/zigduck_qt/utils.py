@@ -121,9 +121,16 @@ def color_from_state(state: dict) -> str | None:
         return None
     if isinstance(c.get("hex"), str):
         return c["hex"]
+    # Zigbee2MQTT/Hue state commonly serializes colour as
+    # {"x": 0.33, "y": 0.28}; some sources use {"xy": [x, y]}.
     xy = c.get("xy")
-    if isinstance(xy, list) and len(xy) == 2:
-        return xy_to_hex(xy[0], xy[1])
+    if isinstance(xy, (list, tuple)) and len(xy) == 2:
+        return xy_to_hex(float(xy[0]), float(xy[1]))
+    if c.get("x") is not None and c.get("y") is not None:
+        try:
+            return xy_to_hex(float(c["x"]), float(c["y"]))
+        except (TypeError, ValueError):
+            return None
     return None
 
 
