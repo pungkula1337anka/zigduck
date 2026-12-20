@@ -36,6 +36,7 @@ class MainWindow(QMainWindow):
         self._chat_active = False
         self._alarms_view = False
         self._tv_view = False
+        self._placeholder_page: str | None = None
         self._rooms: list[str] = []
         self._cards_collapsed = False
         self._scenes_collapsed = False
@@ -374,6 +375,8 @@ class MainWindow(QMainWindow):
             self._build_alarms()
         elif self._tv_view:
             self._build_tv_guide()
+        elif self._placeholder_page:
+            self._build_placeholder_page(self._placeholder_page)
         elif self._chat_active:
             self._build_chat()
         elif self._selected_room:
@@ -463,6 +466,30 @@ class MainWindow(QMainWindow):
         self._tv_view = False
         self._rebuild_content()
 
+    def _build_placeholder_page(self, title):
+        self._content_lay.addWidget(
+            self._build_back_header(title.upper(), self._close_placeholder_page))
+        hint = QLabel(f"{title} page coming soon.")
+        hint.setObjectName("emptyHint")
+        hint.setWordWrap(True)
+        hint.setStyleSheet("padding: 20px; font-size: 13px;")
+        self._content_lay.addWidget(hint)
+
+    def _close_placeholder_page(self):
+        self._placeholder_page = None
+        self._rebuild_content()
+
+    def _open_placeholder_page(self, title):
+        self._selected_room = None
+        self._chat_active = False
+        self._alarms_view = False
+        self._tv_view = False
+        self._placeholder_page = title
+        self._search.blockSignals(True)
+        self._search.clear()
+        self._search.blockSignals(False)
+        self._rebuild_content()
+
     def _build_chat(self):
         self._content_lay.addWidget(
             self._build_back_header("💬 CHAT", self._close_chat))
@@ -529,6 +556,7 @@ class MainWindow(QMainWindow):
 
     def _show_settings_menu(self):
         menu = QMenu(self)
+
         act = QAction("⏰ Alarms & Timers", menu)
         act.triggered.connect(self._open_alarms)
         menu.addAction(act)
@@ -537,8 +565,22 @@ class MainWindow(QMainWindow):
         act.triggered.connect(self._open_tv_guide)
         menu.addAction(act)
 
-        act = QAction("✦ New scene draft", menu)
+        act = QAction("🎬 Media", menu)
+        act.triggered.connect(lambda: self._open_placeholder_page("Media"))
+        menu.addAction(act)
+
+        menu.addSeparator()
+
+        act = QAction("➕ New device", menu)
+        act.triggered.connect(lambda: self._open_placeholder_page("New device"))
+        menu.addAction(act)
+
+        act = QAction("✦ New scene", menu)
         act.triggered.connect(self._open_scene_draft)
+        menu.addAction(act)
+
+        act = QAction("🎙 Microphones", menu)
+        act.triggered.connect(lambda: self._open_placeholder_page("Microphones"))
         menu.addAction(act)
 
         menu.addSeparator()
@@ -546,6 +588,11 @@ class MainWindow(QMainWindow):
         act = QAction("📖 Changelog", menu)
         act.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(
             "https://github.com/QuackHack-McBlindy/zigduck/blob/main/CHANGELOG.md")))
+        menu.addAction(act)
+
+        act = QAction("📚 Documentation", menu)
+        act.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(
+            "https://quackhack-mcblindy.github.io/zigduck/")))
         menu.addAction(act)
 
         act = QAction("🌐 QuackHack-McBlindy.com", menu)
@@ -559,6 +606,7 @@ class MainWindow(QMainWindow):
         self._selected_room = None
         self._chat_active = False
         self._tv_view = False
+        self._placeholder_page = None
         self._alarms_view = True
         self._search.blockSignals(True)
         self._search.clear()
@@ -570,6 +618,7 @@ class MainWindow(QMainWindow):
         self._selected_room = None
         self._chat_active = False
         self._alarms_view = False
+        self._placeholder_page = None
         self._tv_view = True
         self._search.blockSignals(True)
         self._search.clear()
