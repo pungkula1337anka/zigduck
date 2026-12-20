@@ -576,7 +576,7 @@ class Controller(QObject):
 
     async def add_timer(self, minutes: int, name: str = ""):
         self.status_changed.emit(f"… adding timer {minutes}m")
-        args = ["timer", "add", "--minutes", str(minutes)]
+        args = ["timer", "set", "--minutes", str(minutes)]
         if name:
             args += ["--name", name]
         try:
