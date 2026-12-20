@@ -278,6 +278,7 @@ class MainWindow(QMainWindow):
 
     def _on_room_selected(self, room):
         self._selected_room = room
+        self._placeholder_page = None
         self._chat_active = False
         self._alarms_view = False
         self._tv_view = False
@@ -334,6 +335,7 @@ class MainWindow(QMainWindow):
         self._chat_active = True
         self._alarms_view = False
         self._tv_view = False
+        self._placeholder_page = None
         self._selected_room = None
         self._rebuild_content()
         asyncio.create_task(self.controller.chat_yo_do(q))
