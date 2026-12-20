@@ -451,7 +451,7 @@ class MainWindow(QMainWindow):
 
     def _build_alarms(self):
         self._content_lay.addWidget(
-            self._build_back_header("ALARMS & TIMERS", self._close_alarms))
+            self._build_back_header("ALARMS / TIMERS", self._close_alarms))
         self._content_lay.addWidget(self._alarms_widget)
 
     def _close_alarms(self):
@@ -559,7 +559,7 @@ class MainWindow(QMainWindow):
     def _show_settings_menu(self):
         menu = QMenu(self)
 
-        act = QAction("⏰ Alarms & Timers", menu)
+        act = QAction("⏰ Alarms / Timers", menu)
         act.triggered.connect(self._open_alarms)
         menu.addAction(act)
 
@@ -571,6 +571,10 @@ class MainWindow(QMainWindow):
         act.triggered.connect(lambda: self._open_placeholder_page("Media"))
         menu.addAction(act)
 
+        act = QAction("🎙 Microphones", menu)
+        act.triggered.connect(lambda: self._open_placeholder_page("Microphones"))
+        menu.addAction(act)
+
         menu.addSeparator()
 
         act = QAction("➕ New device", menu)
@@ -579,10 +583,6 @@ class MainWindow(QMainWindow):
 
         act = QAction("✦ New scene", menu)
         act.triggered.connect(self._open_scene_draft)
-        menu.addAction(act)
-
-        act = QAction("🎙 Microphones", menu)
-        act.triggered.connect(lambda: self._open_placeholder_page("Microphones"))
         menu.addAction(act)
 
         menu.addSeparator()
