@@ -581,7 +581,7 @@ class MainWindow(QMainWindow):
         act.triggered.connect(lambda: self._open_placeholder_page("New device"))
         menu.addAction(act)
 
-        act = QAction("✦ New scene", menu)
+        act = QAction("➕ New scene", menu)
         act.triggered.connect(self._open_scene_draft)
         menu.addAction(act)
 
